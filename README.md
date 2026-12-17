@@ -8,6 +8,8 @@
 
 这道中文练习约需 15 分钟，免注册，访客答案保存在当前浏览器。[直接开始首题](https://brain-gym-engineering-studio.wangzhiyi05.chatgpt.site/?case=l1)
 
+**想请一位团队外的工程师试做这道题。** 愿意参与的话，可以在 [首题评审邀请 #1](https://github.com/jakezwang/brain-gym/issues/1) 留一句「我来试」，也可以直接开始。做完后，欢迎在原帖或访客复盘页告诉我们，哪一步最值得改，明天还想不想再练一道。
+
 ## 本地运行
 
 需要 Node.js 22.13+。内置 SQLite 和 HTTP 服务，无第三方运行时依赖。
