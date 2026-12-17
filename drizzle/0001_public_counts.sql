@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS public_counts (day TEXT NOT NULL, event TEXT NOT NULL, requests INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(day,event));
