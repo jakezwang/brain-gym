@@ -538,8 +538,11 @@ function acceptsGuestFeedback() {
 function mayGiveGuestFeedback(a) {
   return acceptsGuestFeedback() && a?.completed && /^l[1-3]$/.test(a.cid);
 }
-function guestFeedbackPanel(a) {
-  if (!mayGiveGuestFeedback(a)) return "";
+function reviewFeedbackPanel(a) {
+  const issueLink = a.completed && a.cid === "l1"
+    ? '<p><a class="btn subtle" href="https://github.com/jakezwang/brain-gym/issues/1" target="_blank" rel="noopener noreferrer">在 GitHub 原帖公开回复</a></p>'
+    : "";
+  if (!mayGiveGuestFeedback(a)) return issueLink;
   const receipt = JSON.parse(localStorage.getItem(guestReceiptKey) || "null");
   if (receipt?.sent) return '<p class="panel-text">感谢你反馈这次免费体验。</p>';
   const prompt = a.cid === "l1"
@@ -551,7 +554,7 @@ function guestFeedbackPanel(a) {
       '<p>可自愿匿名反馈。只发送选项和一次性回执号，你的判断和理由留在本机。</p>';
   return '<div class="material">' + prompt +
     '<div class="guest-replies">' + [["again", "想再练一道"], ["unsure", "还不确定"], ["no", "暂时不想"]]
-      .map(([value, title]) => button(title, "guest-feedback:" + value, "subtle")).join("") + '</div></div>';
+      .map(([value, title]) => button(title, "guest-feedback:" + value, "subtle")).join("") + '</div></div>' + issueLink;
 }
 async function sendGuestFeedback(response) {
   const a = record(rid() || roomId);
@@ -591,7 +594,7 @@ function recordView(a) {
     (helped(a) ? "有辅助完成" : "独立完成") +
     '</span><span class="pill quiet">' +
     typeName(c) +
-    "</span></div>" + guestFeedbackPanel(a) + '<div class="material"><span>' +
+    "</span></div>" + reviewFeedbackPanel(a) + '<div class="material"><span>' +
     icon("bulb", 16) +
     "值得记住的原则</span><p>" +
     c.principle +
