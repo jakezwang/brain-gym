@@ -10,6 +10,9 @@ for (const file of ["0000_training.sql", "0001_public_counts.sql", "0002_measure
 if (!db.prepare("PRAGMA table_info(guest_feedback)").all().some((column) => column.name === "first_case_note")) {
   db.exec(readFileSync("drizzle/0004_first_case_note.sql", "utf8"));
 }
+if (!db.prepare("PRAGMA table_info(guest_feedback)").all().some((column) => column.name === "review_context")) {
+  db.exec(readFileSync("drizzle/0005_pair_review.sql", "utf8"));
+}
 const DB = {
   prepare(query) {
     return {
@@ -32,6 +35,7 @@ const mime = {
   ".css": "text/css; charset=utf-8",
   ".webp": "image/webp",
   ".jpg": "image/jpeg",
+  ".pdf": "application/pdf",
   ".txt": "text/plain; charset=utf-8",
 };
 http

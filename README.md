@@ -6,7 +6,11 @@
 
 你是值班工程师。搜索服务新版的 p99 延迟从 420 ms 降到 270 ms，错误率基本持平。你会今天全量发布、扩大灰度，还是继续观察？先写下你的选择和两条理由，再看新证据是否改变了判断。
 
-这道中文练习约需 15 分钟，免注册，访客答案保存在当前浏览器。[直接开始首题](https://brain-gym-engineering-studio.wangzhiyi05.chatgpt.site/?case=l1)
+[3 分钟做完发布评审](https://brain-gym-engineering-studio.wangzhiyi05.chatgpt.site/pair) · [站会投屏题卡 PDF](https://brain-gym-engineering-studio.wangzhiyi05.chatgpt.site/standup.pdf)
+
+独自作答或和同事扫码各做一遍。先判断，再看新证据，最后写下发布建议和验证方法。答案只留在当前页面。欢迎在复盘后自愿留下体验和明天是否愿意再练。题卡链接和二维码指向 Brain Gym 官网。
+
+完整版约需 15 分钟，免注册，访客答案保存在当前浏览器。[直接开始首题](https://brain-gym-engineering-studio.wangzhiyi05.chatgpt.site/?case=l1)
 
 **想请一位团队外的工程师试做这道题。** 愿意参与的话，可以在 [首题评审邀请 #1](https://github.com/jakezwang/brain-gym/issues/1) 留一句「我来试」，也可以直接开始。做完后，欢迎在原帖或访客复盘页告诉我们，哪一步最值得改，明天还想不想再练一道。
 

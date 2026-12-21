@@ -117,26 +117,30 @@ export async function api(request, env) {
       `).bind().first();
       return json(totals);
     }
+    // Site visitors may opt in without associating this report with an account.
+    if (request.method === "POST" && path === "guest-feedback") {
+      if (request.headers.get("Origin") !== new URL(request.url).origin) fail(403, "请从训练复盘页提交。");
+      if (!allowsMeasurement(request)) return json({ skipped: true });
+      if (!request.headers.get("Content-Type")?.startsWith("application/json")) fail(415, "请提交反馈选项。");
+      const text = await request.text();
+      if (text.length > 1600) fail(413, "反馈格式有误。");
+      const vote = JSON.parse(text);
+      if (!vote || Object.keys(vote).some((key) => !["receipt", "response", "firstCaseNote", "reviewContext"].includes(key)) ||
+        typeof vote.receipt !== "string" ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(vote.receipt) ||
+        !["again", "unsure", "no"].includes(vote.response)) fail(400, "请选择一个反馈选项。");
+      if (vote.firstCaseNote !== undefined && (typeof vote.firstCaseNote !== "string" || vote.firstCaseNote.length > 240)) {
+        fail(400, "首题留言请控制在 240 字以内。");
+      }
+      if (vote.reviewContext !== undefined && !["pair_l1", "pair_l1_engineer"].includes(vote.reviewContext)) {
+        fail(400, "请检查反馈来源。");
+      }
+      await env.DB.prepare("INSERT INTO guest_feedback (receipt,response,first_case_note,review_context) VALUES (?,?,?,?) ON CONFLICT(receipt) DO NOTHING")
+        .bind(vote.receipt, vote.response, vote.firstCaseNote?.trim() || null, vote.reviewContext ?? null).run();
+      return json({ received: true });
+    }
     const uid = request.headers.get("oai-authenticated-user-id");
     if (!uid) {
-      if (request.method === "POST" && path === "guest-feedback") {
-        if (request.headers.get("Origin") !== new URL(request.url).origin) fail(403, "请从训练复盘页提交。");
-        if (!allowsMeasurement(request)) return json({ skipped: true });
-        if (!request.headers.get("Content-Type")?.startsWith("application/json")) fail(415, "请提交反馈选项。");
-        const text = await request.text();
-        if (text.length > 1600) fail(413, "反馈格式有误。");
-        const vote = JSON.parse(text);
-        if (!vote || Object.keys(vote).some((key) => !["receipt", "response", "firstCaseNote"].includes(key)) ||
-          typeof vote.receipt !== "string" ||
-          !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(vote.receipt) ||
-          !["again", "unsure", "no"].includes(vote.response)) fail(400, "请选择一个反馈选项。");
-        if (vote.firstCaseNote !== undefined && (typeof vote.firstCaseNote !== "string" || vote.firstCaseNote.length > 240)) {
-          fail(400, "首题留言请控制在 240 字以内。");
-        }
-        await env.DB.prepare("INSERT INTO guest_feedback (receipt,response,first_case_note) VALUES (?,?,?) ON CONFLICT(receipt) DO NOTHING")
-          .bind(vote.receipt, vote.response, vote.firstCaseNote?.trim() || null).run();
-        return json({ received: true });
-      }
       if (request.method === "GET" && path === "pilot") return json(pilotStatus(env, null));
       if (request.method === "GET" && new URL(request.url).pathname === "/api/state")
         return json({ guest: true, payments: pilotCanCharge(env), slots: [] });

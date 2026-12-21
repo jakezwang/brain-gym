@@ -1688,3 +1688,54 @@ main:focus {
 }
 
 .guest-replies { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+
+.drill { margin-top: 20px; }
+.drill [hidden] { display: none; }
+.drill-data {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: #164b3c;
+  border-radius: 12px;
+  padding: 19px 0;
+  color: #fff;
+}
+.drill-data > div { display: grid; text-align: center; }
+.drill-data > div + div { border-left: 1px solid #487662; }
+.drill-data small { color: #cee6d4; font-size: clamp(11px, 2vw, 14px); }
+.drill-data b { font-size: clamp(16px, 4vw, 31px); font-variant-numeric: tabular-nums; }
+.drill-data div:nth-child(2) b { color: #d7ed9d; }
+.drill .drill-context { color: #4b6458; font-size: 14px; margin: 8px 0 19px; }
+.drill h2 { font-size: clamp(18px, 3.8vw, 23px); }
+.drill section { scroll-margin-top: 20px; }
+.drill p { overflow-wrap: anywhere; }
+.drill .drill-new { background: #edf4dc; padding: 14px 18px; border-radius: 9px; }
+.decide { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; border: 0; padding: 0; margin: 18px 0; min-width: 0; }
+.decide legend { margin-bottom: 10px; font-weight: 650; padding: 0; }
+.decide label { position: relative; cursor: pointer; }
+.decide input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.decide span {
+  display: block;
+  text-align: center;
+  border: 1px solid #aebfb2;
+  border-radius: 8px;
+  padding: 12px 0;
+  font-size: clamp(13px, 2.9vw, 16px);
+}
+.decide label:hover span { background: #f3f7ef; }
+.decide input:checked + span { background: #215b43; border-color: #215b43; color: white; font-weight: 650; }
+.decide input:focus-visible + span { outline: 3px solid #669761; outline-offset: 3px; }
+.drill .btn { margin-top: 16px; min-height: 44px; }
+.drill form > small { display: block; margin-top: 12px; color: #52685b; }
+.drill .role-check { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; }
+.role-check input { width: 18px; height: 18px; flex-shrink: 0; accent-color: #28583d; }
+.invite-text { margin-top: 18px; }
+.invite-text summary, .drill summary { color: #315e4a; cursor: pointer; }
+.invite-text textarea { width: 100%; margin-top: 10px; border: 1px solid #ccd6cf; padding: 10px; border-radius: 8px; }
+@media (max-width: 510px) {
+  .drill .btn { width: 100%; }
+  .public-nav nav { flex-wrap: wrap; }
+  .drill .field textarea { font-size: 16px; }
+  .drill-data { padding: 13px 0; }
+  .public-main:has(.drill) { padding: 22px 14px; }
+  .drill { padding: 15px; }
+}

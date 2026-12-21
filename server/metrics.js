@@ -8,7 +8,7 @@ export async function countPublicRequest(request, db) {
   if (/(?:bot|crawler|spider)\/\d/i.test(agent)) return;
   const url = new URL(request.url),
     path = url.pathname;
-  const events = { "/pilot": "pilot_offer", "/pair": "pair_page", "/weekly": "weekly_page", "/feed.xml": "rss_request", "/brain-gym-source.zip": "source_download" };
+  const events = { "/pilot": "pilot_offer", "/pair": "pair_page", "/standup.pdf": "standup_card", "/weekly": "weekly_page", "/feed.xml": "rss_request", "/brain-gym-source.zip": "source_download" };
   const event =
     events[path] ||
     (/^\/cases\/l(?:[1-9]|1[0-2])$/.test(path) ? "case_page" : null) ||

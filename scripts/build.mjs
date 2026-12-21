@@ -40,6 +40,7 @@ const types = {
   svg: "image/svg+xml",
   webp: "image/webp",
   jpg: "image/jpeg",
+  pdf: "application/pdf",
   txt: "text/plain; charset=utf-8",
 };
 function add(path, type, file) {

@@ -254,7 +254,7 @@ function today() {
   return (
     pageHead(
       "今日训练",
-      firstVisit ? "首题免费，免注册，约 15 分钟。答案保存在当前浏览器。" : "每周三次，每次十五分钟，练习独立思考。",
+      firstVisit ? "首题免费，免注册。先做 3 分钟评审，或用 15 分钟版保存完整记录。" : "每周三次，每次十五分钟，练习独立思考。",
       '<span class="week-tag"><i></i>第 ' + (w + 1) + " 周 <em>/</em> 共 4 周</span>",
     ) +
     '<section class="hero"><div class="hero-copy"><div class="hero-meta"><span class="case-badge">' +
@@ -268,10 +268,11 @@ function today() {
     "</h2><p>" +
     desc +
     '</p><div class="hero-bottom">' +
-    (firstVisit ? '<a class="btn lime" href="/?case=l1">' + icon("play", 17) + "免费做首题</a>" : startBtn(c, "lime")) +
+    (firstVisit ? '<a class="btn lime" href="/pair">' + icon("play", 17) + "3 分钟做首题</a>" : startBtn(c, "lime")) +
     '<div class="hero-tags">' +
-    label("clock", "15 分钟") +
-    label(topicIcon(c.topic), c.topic) +
+    (firstVisit
+      ? '<a class="btn subtle" href="/?case=l1">15 分钟完整版</a>'
+      : label("clock", "15 分钟") + label(topicIcon(c.topic), c.topic)) +
     '</div></div></div><div class="hero-art"><img alt="层叠等高线构成的性能地形图" src="/terrain.webp"></div></section>' +
     '<div class="reason">' +
     icon("compass", 17) +
@@ -403,6 +404,7 @@ function room() {
       '<p class="prompt">' +
       esc(a.recallPrompt) +
       "</p>" +
+      (c.id === "l1" ? '<a class="text-link" href="/pair">时间有限？试试同题的 3 分钟版 →</a>' : "") +
       field("recall", "我的想法", a.recall, "凭记忆写下你的想法，暂时想不起来也可以如实记录。", true, 4);
   if (t === 1)
     body =

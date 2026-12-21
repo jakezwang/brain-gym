@@ -9,7 +9,7 @@ import { countPublicRequest } from "../server/metrics.js";
 import { discovery, renderTrainingEntry } from "../server/discovery.js";
 function setup(env = {}) {
   const db = new DatabaseSync(":memory:");
-  for (const file of ["0000_training.sql", "0001_public_counts.sql", "0002_measured_lessons.sql", "0003_guest_feedback.sql", "0004_first_case_note.sql"]) {
+  for (const file of ["0000_training.sql", "0001_public_counts.sql", "0002_measured_lessons.sql", "0003_guest_feedback.sql", "0004_first_case_note.sql", "0005_pair_review.sql"]) {
     db.exec(readFileSync("drizzle/" + file, "utf8"));
   }
   const DB = {
@@ -264,7 +264,7 @@ test("pair invitation shares the question without revealing either answer", asyn
   const html = await discovery(new URL(root + "/pair?personal=never-share")).text();
   assert.ok(html.includes('href="/?case=l1"'));
   const invitation = html.match(/<textarea id="pair-invite"[^>]*>([^<]*)<\/textarea>/)[1];
-  assert.ok(invitation.endsWith(root + "/?case=l1"));
+  assert.ok(invitation.endsWith(root + "/pair"));
   assert.match(invitation, /免注册/);
   assert.ok(!html.includes("never-share"));
   assert.ok(!html.includes(allCases.l1.challenge));
@@ -366,4 +366,47 @@ test("a first-case comment stays private, optional and tied to the original repl
   const totals = (await call("participation", null, null)).data;
   assert.equal(totals.voluntary_guest_reports.submissions, 1);
   assert.ok(!JSON.stringify(totals).includes(vote.firstCaseNote.trim()));
+});
+
+test("the standup exercise and release use a single pair permalink without spoilers", async () => {
+  const origin = "https://brain.example";
+  const html = await discovery(new URL(origin + "/pair?ignored=private")).text();
+  for (const id of ["first-turn", "second-turn", "last-turn", "finished", "pair-feedback"]) {
+    assert.ok(html.includes('id="' + id + '" hidden'));
+  }
+  assert.ok(html.includes('href="/standup.pdf"'));
+  assert.ok(!html.includes(allCases.l1.analysis));
+  assert.ok(!html.includes("ignored=private"));
+  const xml = await discovery(new URL(origin + "/feed.xml")).text();
+  assert.equal(xml.split('https://brain.example/pair</guid>').length, 2);
+  const home = await discovery(new URL(origin + "/cases/l1")).text();
+  assert.ok(home.includes('href="/pair"'));
+  const { db, DB } = setup();
+  for (const headers of [{DNT:"1"}, {"Sec-GPC":"1"}, {}]) {
+    await countPublicRequest(new Request(origin + "/standup.pdf", {headers}), DB);
+  }
+  assert.equal(db.prepare("SELECT requests FROM public_counts WHERE event='standup_card'").get().requests,1);
+});
+
+test("pair notes are voluntary, private and separate from a saved course completion", async () => {
+  const { call, db } = setup();
+  const vote = {receipt:crypto.randomUUID(), response:"again", firstCaseNote:"更想看到对照数据", reviewContext:"pair_l1_engineer"};
+  const post = (body, extra={}, id=null) => call("guest-feedback", body, id,
+    {Origin:"https://brain.example","Content-Type":"application/json",...extra});
+  for (const v of [null, true, "other", ["pair_l1"]]) {
+    assert.equal((await post({...vote,reviewContext:v})).status,400);
+  }
+  for (const name of ["DNT","Sec-GPC"]) assert.ok((await post(vote,{[name]:"1"})).data.skipped);
+  assert.equal((await post({...vote,basis:"private"})).status,400);
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM guest_feedback").get().n,0);
+  assert.ok((await post(vote,{},"signed")).data.received);
+  await post({...vote, reviewContext:"pair_l1", response:"no"});
+  assert.equal(db.prepare("SELECT review_context FROM guest_feedback").get().review_context,"pair_l1_engineer");
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM profiles").get().n,0);
+  const totals=(await call("participation",null,null)).data;
+  assert.equal(totals.first_completed_accounts,0);
+  assert.equal(totals.voluntary_guest_reports.submissions,1);
+  assert.equal(totals.voluntary_guest_reports.would_try_another,1);
+  assert.ok(!JSON.stringify(totals).includes(vote.firstCaseNote));
+  assert.ok(!JSON.stringify(totals).includes(vote.reviewContext));
 });
