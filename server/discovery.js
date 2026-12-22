@@ -32,10 +32,16 @@ export function renderTrainingEntry(html, url) {
   );
 }
 function doc(path, title, description, main, origin) {
+  // The three-minute review keeps answers in memory until the visitor leaves.
+  const firstLink = path === "/pair"
+    ? '<a href="#drill">回到本题</a>'
+    : '<a href="/pair">3 分钟免费做首题</a>';
   return resp(
     '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
       pageMetadata(path, title, description, origin) +
-      '<link rel="alternate" type="application/rss+xml" title="Brain Gym 每周一题" href="/feed.xml"><link rel="icon" href="/brand.svg"><link rel="stylesheet" href="/styles.css"></head><body><header class="public-nav"><a class="brand" href="/"><img src="/brand.svg" alt=""><b>Brain Gym</b></a><nav><a href="/?case=l1">免费开始首题</a><a href="/weekly">每周一题</a><a href="/open-source">开源项目</a></nav></header><main class="public-main">' +
+      '<link rel="alternate" type="application/rss+xml" title="Brain Gym 每周一题" href="/feed.xml"><link rel="icon" href="/brand.svg"><link rel="stylesheet" href="/styles.css"></head><body><header class="public-nav"><a class="brand" href="/"><img src="/brand.svg" alt=""><b>Brain Gym</b></a><nav>' +
+      firstLink +
+      '<a href="/weekly">每周一题</a><a href="/open-source">开源项目</a></nav></header><main class="public-main">' +
       main +
       "</main></body></html>",
   );
@@ -137,7 +143,7 @@ export function discovery(url, now = Date.now()) {
       `<div class="public-kicker">值班练习 01　/　约 3 分钟　/　免费免注册</div>
        <h1>p99 降了，能全量发布吗？</h1>
        <p>你是今天的值班工程师。可以独自完成，也可以和同事各自作答，最后再比较。</p>
-       <section class="panel public-card drill" id="drill">
+       <section class="panel public-card drill" id="drill" tabindex="-1">
          <div class="drill-data" aria-label="同一时段的线上搜索数据">
            <div><small>旧版 p99</small><b>420 ms</b></div>
            <div><small>新版 p99</small><b>270 ms</b></div>

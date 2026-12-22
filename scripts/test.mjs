@@ -144,7 +144,7 @@ test("public pages share the prompt alone and publish stable dated RSS items", a
   assert.ok(!casePage.includes(lessons[0].challenge));
   assert.ok(!casePage.includes(lessons[0].analysis));
   assert.ok(casePage.includes('class="btn primary" href="/?case=l1"'));
-  assert.match(casePage, /<nav>.*?<a href="\/\?case=l1">免费开始首题<\/a>.*?<\/nav>/s);
+  assert.match(casePage, /<nav><a href="\/pair">3 分钟免费做首题<\/a>/);
   const at = (t) => discovery(new URL(root + "/feed.xml"), Date.parse(t)).text();
   assert.equal(((await at("2026-12-03T08:00:00Z")).match(/<item>/g) || []).length, 1);
   assert.equal(((await at("2026-12-07T08:00:00Z")).match(/<item>/g) || []).length, 4);
@@ -262,6 +262,10 @@ test("checkout requires the correct paid session before unlocking content", asyn
 test("pair invitation shares the question without revealing either answer", async () => {
   const root = "https://brain.example";
   const html = await discovery(new URL(root + "/pair?personal=never-share")).text();
+  const nav = html.match(/<nav>(.*?)<\/nav>/s)[1];
+  assert.match(nav, /^<a href="#drill">回到本题<\/a>/);
+  assert.doesNotMatch(nav, /\?case=l1/);
+  assert.match(html, /<section [^>]*id="drill" tabindex="-1">/);
   assert.ok(html.includes('href="/?case=l1"'));
   const invitation = html.match(/<textarea id="pair-invite"[^>]*>([^<]*)<\/textarea>/)[1];
   assert.ok(invitation.endsWith(root + "/pair"));
