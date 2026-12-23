@@ -4,15 +4,14 @@
 
 ## 免费体验首题
 
-你是值班工程师。搜索服务新版的 p99 延迟从 420 ms 降到 270 ms，错误率基本持平。你会今天全量发布、扩大灰度，还是继续观察？先写下你的选择和两条理由，再看新证据是否改变了判断。
+你是值班工程师。新版搜索服务的 p99 延迟从 420 ms 降到 270 ms，错误率基本持平。你会全量发布、扩大灰度，还是继续观察？
 
-[3 分钟做完发布评审](https://brain-gym-engineering-studio.wangzhiyi05.chatgpt.site/pair) · [站会投屏题卡 PDF](https://brain-gym-engineering-studio.wangzhiyi05.chatgpt.site/standup.pdf)
+**[用 3 分钟做完发布评审](https://brain-gym-engineering-studio.wangzhiyi05.chatgpt.site/pair)** · 免费，免注册，无需安装。先写判断，再看新证据，最后给出发布建议。答案只留在当前页面。
 
-独自作答或和同事扫码各做一遍。先判断，再看新证据，最后写下发布建议和验证方法。答案只留在当前页面。欢迎在复盘后自愿留下体验和明天是否愿意再练。题卡链接和二维码指向 Brain Gym 官网。
+- 两人一起练时，打开[站会投屏题卡](https://brain-gym-engineering-studio.wangzhiyi05.chatgpt.site/standup.pdf)，各自扫码作答，再比较哪条证据影响了决定。
+- 也可以[在 GitHub 原帖展开三步](https://github.com/jakezwang/brain-gym/issues/1)，或[进入 15 分钟完整版](https://brain-gym-engineering-studio.wangzhiyi05.chatgpt.site/?case=l1)。
 
-完整版约需 15 分钟，免注册，访客答案保存在当前浏览器。[直接开始首题](https://brain-gym-engineering-studio.wangzhiyi05.chatgpt.site/?case=l1)
-
-**想请一位团队外的工程师试做这道题。** 愿意参与的话，可以在 [首题评审邀请 #1](https://github.com/jakezwang/brain-gym/issues/1) 留一句「我来试」，也可以直接开始。做完后，欢迎在原帖或访客复盘页告诉我们，哪一步最值得改，明天还想不想再练一道。
+想请一位团队外的工程师试做。无需先报名。点「完成首题」后，可在官网自愿留言给项目团队。**哪一步和你平时做发布评审最不一样？明天换道题，还想练吗？** 请省略个人和公司信息。
 
 ## 本地运行
 
@@ -22,7 +21,11 @@
 npm run dev
 ```
 
-打开 http://localhost:3000。普通匿名访问将练习保存在当前浏览器。可用单独的 `npm run dev -- --demo-account` 试用模拟账户及 SQLite 存档。模拟账户仅限本机开发。运行 `npm test` 检验课程和服务状态，`npm run build` 生成 Worker 与可分发的源码包。打包源码需要 Python 3。
+打开 http://localhost:3000，或直接进入[本地三分钟首题](http://localhost:3000/pair)。
+
+> 本地提交的反馈只写入本机的 `.runtime/brain.sqlite`，项目团队收不到。在本地做完后，如果愿意公开分享体验，可以登录 GitHub 在 [原帖 #1](https://github.com/jakezwang/brain-gym/issues/1) 留言，不用重做。请勿贴出答案、日志或工作数据。
+
+完整版的访客练习记录保存在当前浏览器。可用单独的 `npm run dev -- --demo-account` 试用模拟账户及 SQLite 存档。模拟账户仅限本机开发。运行 `npm test` 检验课程和服务状态，`npm run build` 生成 Worker 与可分发的源码包。打包源码需要 Python 3。
 
 ## 使用与传播
 
