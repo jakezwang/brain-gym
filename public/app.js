@@ -1098,9 +1098,9 @@ $("#dialog").addEventListener("click", (e) => {
   if (e.target === $("#dialog")) close();
 });
 async function init() {
+  const params = new URLSearchParams(location.search);
   try {
     await sync();
-    const params = new URLSearchParams(location.search);
     if (params.has("session_id")) {
       try {
         await req("payment", { session: params.get("session_id") });
@@ -1119,6 +1119,14 @@ async function init() {
       await begin(id);
     }
   } catch (e) {
+    if (params.get("case") === "l1" && ["SecurityError", "QuotaExceededError"].includes(e.name)) {
+      $("#shell").innerHTML =
+        '<main class="load-error"><img src="/brand.svg" width="48" alt=""><h1>浏览器无法保存训练进度</h1>' +
+        '<p>可以免费做同一道发布评审题。3 分钟版免登录，答案只留在当前页面，刷新后会清除。</p>' +
+        '<a class="btn primary" href="/pair">进入 3 分钟版</a> ' +
+        '<a class="btn subtle" href="/?case=l1">重试 15 分钟版</a></main>';
+      return;
+    }
     $("#shell").innerHTML =
       '<main class="load-error"><img src="/brand.svg" width="48" alt=""><h1>Brain Gym</h1><p>' +
       esc(e.message) +

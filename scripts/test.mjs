@@ -137,6 +137,31 @@ test("anonymous first exercise is saved on device only", () => {
   assert.ok(s.records[0].completed);
   assert.equal(s.records[0].help, 0);
 });
+test("a storage-blocked first lesson still offers the same exercise without saving", async (t) => {
+  const shell = { innerHTML: "" };
+  const events = { addEventListener() {} };
+  const browser = {
+    document: { ...events, querySelector: (id) => id === "#shell" ? shell : events },
+    window: events,
+    location: { search: "?case=l1" },
+    localStorage: { getItem() { throw new DOMException("Storage blocked", "SecurityError"); } },
+  };
+  for (const [key, value] of Object.entries(browser)) {
+    const previous = Object.getOwnPropertyDescriptor(globalThis, key);
+    t.after(() => {
+      if (previous) Object.defineProperty(globalThis, key, previous);
+      else delete globalThis[key];
+    });
+    Object.defineProperty(globalThis, key, { value, configurable: true });
+  }
+  t.mock.method(globalThis, "fetch", async () => Response.json({ guest: true }));
+  await import("../public/app.js?blocked-storage");
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.ok(shell.innerHTML.includes('href="/pair"'));
+  assert.ok(shell.innerHTML.includes('href="/?case=l1"'));
+  assert.ok(shell.innerHTML.includes("刷新后会清除"));
+});
+
 test("public pages share the prompt alone and publish stable dated RSS items", async () => {
   const root = "https://brain.example",
     casePage = await discovery(new URL(root + "/cases/l1")).text();
